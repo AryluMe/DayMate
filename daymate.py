@@ -18,6 +18,7 @@ from datetime import date, datetime, time as day_time, timedelta
 import browser_history
 import hardware_monitor
 from app_activity import AppActivity
+from game_catalog import find_game
 from presence import Presence, remote_connection_kind
 import ctypes
 from ctypes import wintypes
@@ -507,7 +508,7 @@ class RuleEngine:
                 best_rule = rule
 
         if not best_rule:
-            return [self.default_tag]
+            return ["gaming" if find_game(window.exe_path) else self.default_tag]
 
         tag = best_rule.get("tag") or self.default_tag
         if isinstance(tag, list):
@@ -842,6 +843,7 @@ class ActivityTracker:
         if duration_sec <= 0:
             return
 
+        game = find_game(segment.window.exe_path) if "gaming" in segment.tags else None
         payload = {
             "segment_id": segment.segment_id,
             "start_ts": segment.start_ts.isoformat(timespec="seconds"),
@@ -851,6 +853,7 @@ class ActivityTracker:
                 "title": segment.window.title,
                 "process_name": segment.window.process_name,
                 "exe_path": segment.window.exe_path,
+                **({"game_label": game[1]} if game else {}),
             },
             "tags": segment.tags,
         }

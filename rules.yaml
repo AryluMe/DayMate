@@ -1,5 +1,7 @@
 default_tag: other
 rules:
+- process: GoW.exe
+  tag: gaming
 - process: assistant.exe
   tag: coding
 - process: assistant-host.exe
